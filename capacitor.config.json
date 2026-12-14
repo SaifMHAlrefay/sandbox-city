@@ -1,0 +1,8 @@
+{
+  "appId": "city.sandbox.game",
+  "appName": "Sandbox City",
+  "webDir": "dist",
+  "backgroundColor": "#123139",
+  "android": { "allowMixedContent": false },
+  "server": { "androidScheme": "https" }
+}

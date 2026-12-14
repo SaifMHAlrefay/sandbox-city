@@ -1,0 +1,16 @@
+node_modules/
+dist/
+dist-web/
+desktop/node_modules/
+desktop/dist/
+desktop/release/
+android/app/src/main/assets/public/
+ios/App/App/public/
+.env
+.env.*
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+android/local.properties
+.DS_Store

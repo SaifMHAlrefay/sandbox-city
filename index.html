@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123139">
+<title>Sandbox City 3D</title>
+<meta name="claude:search" content="A 3D city game where every shop's till is broken and you pay by debugging its code. Walk a low-poly boulevard at dusk from a souk to a skyline of towers, step up to shop doors and fix real Python, JavaScript and C++ bugs, with a mentor, hints, receipts and ranks. Like a third-person life sim crossed with a coding tutorial.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+</head>
+<body>
+<div id="boot">Loading Sandbox City…</div>
+<canvas id="c" aria-label="3D view of Sandbox City"></canvas>
+
+<div class="vignette" aria-hidden="true"></div>
+<div id="hud" class="hud" hidden>
+  <div class="hud-l"><b id="rank">Tourist</b><span id="rep">0 rep</span><div class="meter"><i id="meter"></i></div><small id="next"></small></div>
+  <div class="hud-c"><span id="where">The Souk</span><small id="whereSub"></small><em id="goal"></em></div>
+  <div class="hud-r">
+    <div class="hud-btns"><button id="helpBtn" class="pill">Help <kbd>H</kbd></button><button id="guideBtn" class="pill">City guide <kbd>M</kbd></button></div>
+    <canvas id="mini" width="300" height="420" aria-label="Minimap of the boulevard" title="Minimap: click for the city guide"></canvas>
+  </div>
+</div>
+<div id="prompt" class="prompt" hidden><span id="promptText"></span><button id="act" class="act">Enter <kbd>E</kbd></button></div>
+<div id="toast" class="toast" hidden></div>
+<div id="joy" class="joy"><div id="knob" class="knob"></div></div>
+<p id="tips" class="tips" hidden>WASD or arrows to walk · Shift to run · drag to look · E to enter · <b>H for help</b></p>
+
+<section id="title" class="title-screen">
+  <div class="title-card">
+    <p class="kicker">A city that runs on code</p>
+    <h1>Sandbox<br>City</h1>
+    <p class="lede">Cash is dead. Every till in town runs on code, and every till is broken. Walk the boulevard, step up to a shop and pay by fixing its bug.</p>
+    <ul class="tiers" id="tierList"></ul>
+    <div class="row"><button id="start" class="btn primary">Enter the city</button><button id="titleHelp" class="btn ghost">How to play</button></div>
+    <p class="small">Python, JavaScript and C++ that really run. Press <b>H</b> any time for help and tutorials.</p>
+  </div>
+</section>
+
+<section id="shop" class="screen" hidden role="dialog" aria-modal="true" aria-labelledby="shopName">
+  <div class="sheet">
+    <header class="sh-head">
+      <div><h2 id="shopName"></h2><span id="shopKind"></span></div>
+      <div class="sh-btns"><button id="shopHelp" class="pill">Help <kbd>F1</kbd></button><button id="leave" class="pill">Leave shop <kbd>Esc</kbd></button></div>
+    </header>
+    <div class="sh-body">
+      <div class="sh-left">
+        <div class="say"><b id="npcName"></b><p id="npcLine"></p></div>
+        <div id="lessons"></div>
+        <div class="hints" id="hints"></div>
+      </div>
+      <div class="till">
+        <div class="th"><b>CodePay till</b><span class="st" id="rt"></span></div>
+        <div id="stdinBox" class="stdin" hidden><span>Program input (cin)</span><code id="stdinText"></code></div>
+        <div class="ed" id="ed"></div>
+        <div class="acts"><button class="pay" id="pay">Run &amp; pay</button><button id="hint"></button><button id="reset">Reset till</button></div>
+        <div class="con" id="con" aria-live="polite"></div>
+        <p class="keys">Ctrl + Enter (⌘ + Enter on Mac) also runs. Tab indents.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="guide" class="screen" hidden role="dialog" aria-modal="true" aria-labelledby="guideT">
+  <div class="sheet guide">
+    <header class="sh-head"><div><h2 id="guideT">City guide</h2><span>Tap an open shop to walk straight to its door.</span></div><button id="guideClose" class="pill">Close <kbd>Esc</kbd></button></header>
+    <div id="guideList" class="glist"></div>
+    <footer class="gfoot"><button id="resetBtn" class="link">Reset all progress</button><span id="resetAsk" hidden>Wipe every receipt and start over? <button id="resetYes" class="link danger">Yes, reset</button> <button id="resetNo" class="link">Keep playing</button></span></footer>
+  </div>
+</section>
+
+<aside id="help" class="help-drawer" hidden role="dialog" aria-modal="true" aria-labelledby="helpT">
+  <header class="hd-head"><div><h2 id="helpT">Help</h2><span id="helpSub"></span></div><button id="helpClose" class="pill">Close <kbd>Esc</kbd></button></header>
+  <nav class="htabs" role="tablist">
+    <button data-tab="now" role="tab">Right now</button><button data-tab="learn" role="tab">Tutorials</button><button data-tab="errors" role="tab">Errors</button><button data-tab="play" role="tab">Playground</button><button data-tab="keys" role="tab">Controls</button>
+  </nav>
+  <div id="helpBody" class="hbody"></div>
+  <div id="playPane" class="hbody play" hidden>
+    <p class="muted">Try anything here. Nothing you run in the playground costs rep or affects a shop.</p>
+    <div class="pg-bar"><label>Language <select id="pgLang"><option value="py">Python</option><option value="js">JavaScript</option><option value="cpp">C++</option></select></label><button id="pgRun" class="runbtn">▶ Run</button><button id="pgReset" class="ghostbtn">Reset example</button></div>
+    <div id="pgStdinRow" class="pg-stdin" hidden><label for="pgStdin">Input for cin</label><input id="pgStdin" placeholder="e.g. 3 4 5" autocomplete="off"></div>
+    <div id="pgEd" class="ed"></div>
+    <div id="pgOut" class="con pg-out"><p class="muted">Press Run (or Ctrl + Enter) to see the output.</p></div>
+  </div>
+</aside>
+
+<div id="ov" class="ov" role="dialog" aria-modal="true" aria-labelledby="rcT"><div class="rc" id="rc"></div></div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

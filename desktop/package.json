@@ -1,0 +1,32 @@
+{
+  "name": "sandbox-city-desktop",
+  "productName": "Sandbox City",
+  "version": "1.0.0",
+  "description": "Sandbox City: a 3D city where you pay by debugging code",
+  "main": "main.cjs",
+  "author": "Sandbox City",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win zip --x64",
+    "dist:winsetup": "electron-builder --win nsis --x64"
+  },
+  "build": {
+    "appId": "city.sandbox.game",
+    "productName": "Sandbox City",
+    "files": [
+      "main.cjs",
+      "dist/**"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "win": {
+      "target": "zip",
+      "signAndEditExecutable": false
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  }
+}
