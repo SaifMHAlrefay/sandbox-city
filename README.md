@@ -1,5 +1,7 @@
 # Sandbox City 3D
 
+**Play it in your browser:** https://saifmhalrefay.github.io/sandbox-city/
+
 A 3D city where every shop's till is broken and you pay by debugging its code. Walk a low-poly boulevard from a souk to a skyline of towers, step up to a shop door, and fix real Python, JavaScript and C++ bugs. The game has a mentor (Nova), hints, receipts that explain each bug, and ranks that unlock the next district.
 
 - **Engine:** Three.js (3D), bundled with Vite.
