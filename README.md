@@ -137,3 +137,7 @@ Progress is saved in the browser or app on that device.
 ## Security
 
 Player code runs only on the player's own device, inside isolated workers with time limits. See [SECURITY.md](SECURITY.md) for how that's kept safe and how to report a problem.
+
+---
+
+Made by **Saif Alrefay** · [@SaifMHAlrefay](https://github.com/SaifMHAlrefay)

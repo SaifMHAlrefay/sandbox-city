@@ -12,7 +12,7 @@
     "ios": "npm run build:app && npx cap sync ios && npx cap open ios"
   },
   "keywords": [],
-  "author": "",
+  "author": "Saif Alrefay",
   "license": "UNLICENSED",
   "dependencies": {
     "@capacitor/android": "^9.2.0",
